@@ -49,7 +49,7 @@ EnableSubjectFilter  = exist('subjects');
 
 % Program options
 if ~exist( 'HostName' )
-  HostName = 'localhost:801';
+  HostName = '192.168.10.1:801';
 end
 
 if exist('undefVar')

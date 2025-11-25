@@ -1,0 +1,7 @@
+LSL_Folder: "C:/MyRepos/Libraries/liblsl-Matlab"
+Vicon_Host: "192.168.10.1:801"
+PollingRateHz: 150
+
+Trident:
+  Enable: true
+  Channels: ["AccelX","AccelY","AccelZ","GyroX","GyroY","GyroZ"]
