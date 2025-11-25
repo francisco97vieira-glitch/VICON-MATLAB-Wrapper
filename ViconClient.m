@@ -16,7 +16,7 @@ classdef ViconClient < handle
                 options.Verbose (1,1) logical = true;
             end
             obj.Host = host;
-            obj.Verbose = options.Verbose; 
+            obj.Verbose = options.Verbose;
             % Load the .NET assembly
             dll = which('ViconDataStreamSDK_DotNET.dll');
             if dll == ""
@@ -139,8 +139,8 @@ classdef ViconClient < handle
 
         function dprint(obj, varargin)
             if obj.Verbose
-                fprintf(1,varargin{:}); 
-            end     
+                fprintf(1,varargin{:});
+            end
         end
 
         function n = countDevices(obj)
@@ -209,6 +209,53 @@ classdef ViconClient < handle
             end
         end
 
+        function markers = getViconSubjectMarkers(obj)
+            % Returns struct array:
+            % markers(i).subject
+            % markers(i).name
+            % markers(i).xyz
+            obj.update();
+            client = obj.Client; 
+            client.GetFrame();
 
+            nSubjects = client.GetSubjectCount().SubjectCount;
+            index = 1;
+
+            for si = 1:nSubjects
+                subj = client.GetSubjectName(si-1).SubjectName;
+
+                nMarkers = client.GetMarkerCount(subj).MarkerCount;
+
+                for mi = 1:nMarkers
+                    mName = client.GetMarkerName(subj, mi-1).MarkerName;
+                    pos = client.GetMarkerGlobalTranslation(subj, mName);
+
+                    markers(index).subject = subj;
+                    markers(index).name    = mName;
+                    markers(index).xyz     = double(pos.Translation(:));  % [x y z]
+
+                    index = index + 1;
+                end
+            end
+        end
+
+        function [clientSubj, clientMarkers] = enumerateSubjectAndMarkerSet(obj, subjName)
+            obj.update();
+            client = obj.Client; 
+            
+            for i = 1:client.GetSubjectCount().SubjectCount
+                clientSubj = char(client.GetSubjectName(i-1).SubjectName);
+                if contains(clientSubj, subjName) || contains(subjName, clientSubj)
+                    disp(clientSubj);
+                    break;
+                end
+            end
+            nMarker = client.GetMarkerCount(char(clientSubj)).MarkerCount;
+            clientMarkers = cell(nMarker,1);
+            for m = 1:nMarker
+                clientMarkers{m} = char(client.GetMarkerName(char(clientSubj), m-1).MarkerName);
+                disp(clientMarkers{m}); 
+            end
+        end
     end
 end
