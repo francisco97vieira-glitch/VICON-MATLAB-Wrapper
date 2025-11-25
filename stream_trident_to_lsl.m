@@ -20,7 +20,7 @@ fprintf("Found %d Trident devices.\n", numel(tridents));
 for i = 1:numel(tridents)
     dev = tridents(i);
     fprintf("Creating LSL outlet for %s...\n", dev.Name);
-    tridents(i).Outlet = createLSLOutletForTrident(lib_lsl,dev.Name);
+    tridents(i).Outlet = createLSLOutletForTrident(lib_lsl,dev.Name,cfg.Trident.Channels);
 end
 
 %% Polling loop at ~150 Hz

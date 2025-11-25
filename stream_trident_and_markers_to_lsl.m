@@ -29,19 +29,8 @@ end
 %  2) Create LSL outlet for marker XYZ
 % ----------------------------------------
 % channel count = 3 per marker → [x1 y1 z1 x2 y2 z2 ...]
-markerDim = 3 * nMarkers;
-
-info_m = lsl_streaminfo( ...
-    lib_lsl, ...
-    "ViconMarkers", ...        % name
-    "Markers", ...             % type
-    markerDim, ...             % channel count
-    150, ...                   % nominal rate
-    'cf_float32', ...          % format
-    "vicon_marker_stream_001" ... % unique id
-);
-
-outlet_m = lsl_outlet(info_m);
+fprintf("Creating LSL outlet for %s (%d markers)...\n", subjName, numel(markerNames));
+markerOutlet = createLSLOutletForViconMarkers(lib_lsl, subjName, markerNames, 150);
 
 %% ----------------------------------------
 %  3) Create IMU outlets (your existing code)
@@ -52,7 +41,7 @@ fprintf("Found %d Trident devices.\n", numel(tridents));
 for i = 1:numel(tridents)
     dev = tridents(i);
     fprintf("Creating IMU LSL outlet for %s...\n", dev.Name);
-    tridents(i).Outlet = createLSLOutletForTrident(lib_lsl, dev.Name);
+    tridents(i).Outlet = createLSLOutletForTrident(lib_lsl, dev.Name,cfg.Trident.Channels);
 end
 
 %% ----------------------------------------
@@ -102,7 +91,7 @@ while isvalid(fig)
     % ------------------------------------------------------------
     %   B) STREAM MARKERS (NEW)
     % ------------------------------------------------------------
-    markerVec = zeros(1, markerDim);
+    markerVec = zeros(1, 3);
     idx = 1;
 
     for m = 1:nMarkers
@@ -112,8 +101,7 @@ while isvalid(fig)
         markerVec(idx:(idx+2)) = pos;
         idx = idx + 3;
     end
-
-    outlet_m.push_sample(markerVec);
+    markerOutlet.push_sample(markerVec);
 
     % ------------------------------------------------------------
     %   C) Maintain ~150 Hz

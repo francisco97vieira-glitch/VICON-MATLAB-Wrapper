@@ -1,4 +1,4 @@
-function outlet = createLSLOutletForTrident(lib_lsl, devName)
+function outlet = createLSLOutletForTrident(lib_lsl, devName, labels)
     % 6 channels: AccX/Y/Z, GyroX/Y/Z
     info = lsl_streaminfo( ...
         lib_lsl, ...
@@ -12,11 +12,10 @@ function outlet = createLSLOutletForTrident(lib_lsl, devName)
 
     % Describe channels
     ch = info.desc().append_child('channels');
-    labels = ["AccelX","AccelY","AccelZ","GyroX","GyroY","GyroZ"];
 
     for i = 1:6
         c = ch.append_child('channel');
-        c.append_child_value('label', labels(i));
+        c.append_child_value('label', char(sprintf('%s-%s',devName,labels{i})));
         c.append_child_value('unit', 'SI');
     end
 
