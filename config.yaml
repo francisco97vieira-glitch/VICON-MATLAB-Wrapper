@@ -1,7 +1,8 @@
-LSL_Folder: "C:/MyRepos/Libraries/liblsl-Matlab"
+LSL_Folder: "C:\Users\Francisco Vieira\Documents\GitHub\labstreaminglayer\LSL\liblsl-Matlab"
 Vicon_Host: "192.168.10.1:801"
-PollingRateHz: 150
+PollingRateHz: 100
+BatchSize: 100
 
 Trident:
   Enable: true
-  Channels: ["AccelX","AccelY","AccelZ","GyroX","GyroY","GyroZ"]
+  Channels: ["AccelX","AccelY","AccelZ","GyroX","GyroY","GyroZ","MagX","MagY","MagZ"]

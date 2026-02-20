@@ -26,6 +26,7 @@ classdef ViconClient < handle
 
             % Create client
             obj.Client = ViconDataStreamSDK.DotNET.Client();
+            methods(obj.Client,"-full"); 
             if options.ConnectByDefault
                 obj.connect();
             end
@@ -125,14 +126,17 @@ classdef ViconClient < handle
             obj.Connected = false;
         end
 
-        function update(obj)
+        function frame = update(obj)
             if obj.Enabled
                 obj.dprint( 'Waiting for new frame...' );
-                while obj.Client.GetFrame().Result ~= ViconDataStreamSDK.DotNET.Result.Success
+                frame = obj.Client.GetFrame();
+                while frame.Result ~= ViconDataStreamSDK.DotNET.Result.Success
                     obj.dprint( '.' );
+                    frame = obj.Client.GetFrame();
                 end% while
                 obj.dprint( '\n' );
             else
+                frame = struct('Result', "Invalid");
                 warning('ViconClient:update',"Tried to update while not enabled!");
             end
         end
@@ -159,6 +163,26 @@ classdef ViconClient < handle
                 out = obj.Client.GetDeviceName(uint32(i));
                 names{i+1} = char(out.DeviceName);
                 types{i+1} = char(out.DeviceType);
+            end
+        end
+
+        function sync = findSync(obj)
+            % Ensure fresh frame
+            obj.update();
+
+            n = obj.Client.GetDeviceCount().DeviceCount;
+            sync = [];
+            for i = 0:n-1
+                d = obj.Client.GetDeviceName(uint32(i));
+                name = char(d.DeviceName);
+
+                if startsWith(name, "sync")
+                    sync = struct;
+                    sync.Index = i;
+                    sync.Name  = name;
+                    sync.Type  = char(d.DeviceType);
+                    return;
+                end
             end
         end
 

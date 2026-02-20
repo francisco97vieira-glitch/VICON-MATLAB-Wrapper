@@ -1,7 +1,7 @@
 % STREAM_TRIDENT_TO_LSL + VICON MARKERS
 
 clear; clc;
-SUBJ = 'Max'; 
+SUBJ = 'FV'; 
 
 %% Load LSL
 cfg = loadConfig('config.yaml');
@@ -15,6 +15,7 @@ client.setVerbose(false);
 %% ----------------------------------------
 %  1) Discover subject + markers
 % ----------------------------------------
+client.getFrame();
 SUBJ = char(SUBJ);
 [subjName, markerNames] = client.enumerateSubjectAndMarkerSet(SUBJ);
 fprintf("Using subject: %s\n", subjName);
@@ -30,7 +31,7 @@ end
 % ----------------------------------------
 % channel count = 3 per marker → [x1 y1 z1 x2 y2 z2 ...]
 fprintf("Creating LSL outlet for %s (%d markers)...\n", subjName, numel(markerNames));
-markerOutlet = createLSLOutletForViconMarkers(lib_lsl, subjName, markerNames, 150);
+markerOutlet = createLSLOutletForViconMarkers(lib_lsl, subjName, markerNames, cfg.PollingRateHz);
 
 %% ----------------------------------------
 %  3) Create IMU outlets (your existing code)
@@ -41,7 +42,7 @@ fprintf("Found %d Trident devices.\n", numel(tridents));
 for i = 1:numel(tridents)
     dev = tridents(i);
     fprintf("Creating IMU LSL outlet for %s...\n", dev.Name);
-    tridents(i).Outlet = createLSLOutletForTrident(lib_lsl, dev.Name,cfg.Trident.Channels);
+    tridents(i).Outlet = createLSLOutletForTrident(lib_lsl, dev.Name,cfg.Trident.Channels,cfg.PollingRateHz);
 end
 
 %% ----------------------------------------
@@ -107,5 +108,5 @@ while isvalid(fig)
     %   C) Maintain ~150 Hz
     % ------------------------------------------------------------
     elapsed = toc;
-    pause(max(0, (1/150) - elapsed));
+    % pause(max(0, (1/cfg.PollingRateHz) - elapsed));
 end
